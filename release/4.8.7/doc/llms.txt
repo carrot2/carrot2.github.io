@@ -1,0 +1,47 @@
+# Hello, Carrot2!
+
+> Carrot2 is a programming library for clustering text. It can automatically discover groups of related documents and label them with short key terms or phrases.
+
+## Overview
+
+- [Getting started](/getting-started.md): The quickest way to try Carrot2 is to visit the on-line demo. For more options, such as Java or REST API, read on.
+
+## Java API
+
+- [Java API Basics](/java-api-basics.md): This article will walk you through the basics of the Carrot2 Java API.
+- [Language Components](/java-language-components.md): In this section we describe the role and potential customisation options for language-specific heavyweight components.
+- [Extension Points](/java-extension-points.md): This article discusses dynamic discovery of available Carrot2 components via service extension points.
+- [Algorithms and Concurrency](/java-concurrency.md): This article discusses approaches and pitfalls of running clustering algorithms in concurrent environments.
+
+## REST API
+
+- [REST API Basics](/rest-api-basics.md): This article will walk you through the methods offered by the Carrot2 HTTP/REST service.
+- [Request Templates](/dcs-templates.md): This section introduces request templates and why they can be useful to detach algorithm configuration from actual clustering requests.
+
+## Dictionaries
+
+- [Dictionaries](/dictionaries.md): Dictionaries help Carrot2 to improve the quality of clustering for a specific language. This section discusses the available dictionaries and ways of tuning them to match the content you cluster.
+
+## Advanced topics
+
+- [Choosing the algorithm](/choosing-clustering-algorithm.md): This section offers some suggestions on how to choose the clustering algorithm suitable for specific input data.
+- [Tuning clustering](/tuning-clustering.md): Carrot2 algorithms should produce reasonably good clusters out-of-the box for most inputs. If you'd like to fine-tune the quality or performance of clustering, this article discusses the possible approaches.
+
+## Reference
+
+- [REST API Reference](/rest-api-reference.md): This page contains links to documentation of all service endpoints and parameters available in Carrot2 REST API.
+- [Lingo parameters](/lingo-parameters.md): You can tune various aspects of Lingo clustering by changing some of the parameters of the algorithm.
+- [STC parameters](/stc-parameters.md): You can tune various aspects of STC clustering by changing some of the parameters of the algorithm.
+- [k-means parameters](/kmeans-parameters.md): You can tune various aspects of bisecting k-means clustering by changing some of the parameters of the algorithm.
+
+## Version history
+
+- [Carrot2 4.8.x](/v4.8.x.md): Release history for Carrot2 4.8.0 and bugfix releases.
+- [Carrot2 4.7.x](/v4.7.x.md): Release history for Carrot2 4.7.0 and bugfix releases.
+- [Carrot2 4.6.x](/v4.6.x.md): Release history for Carrot2 4.6.0 and bugfix releases.
+- [Carrot2 4.5.x](/v4.5.x.md): Release history for Carrot2 4.5.0 and bugfix releases.
+- [Carrot2 4.4.x](/v4.4.x.md): Release history for Carrot2 4.4.0 and bugfix releases.
+- [Carrot2 4.3.x](/v4.3.x.md): Release history for Carrot2 4.3.0 and bugfix releases.
+- [Carrot2 4.2.x](/v4.2.x.md): Release history for Carrot2 4.2.x and bugfix releases.
+- [Carrot2 4.1.x](/v4.1.x.md): Release history for Carrot2 4.1.x and bugfix releases.
+- [Carrot2 4.0.x](/v4.0.x.md): Release history for Carrot2 4.0.x and bugfix releases.
