@@ -1,0 +1,1990 @@
+# Hello, Carrot2!
+
+Carrot2 is a programming library for clustering text. It can automatically discover groups of related documents and label them with short key terms or phrases.
+
+Carrot2 can, for example, organize search results into groups like these:
+
+![Search results (snippets) and clusters discovered from them, light theme.](/assets/apidocs/img/2Y8dDMiPrs-1694.png) ![Search results (snippets) and clusters discovered from them, dark theme.](/assets/apidocs/img/Y2ob_0sTuM-1694.png)
+
+Search result titles and snippets (on the left) for query "salsa" and corresponding cluster labels (right).
+
+## What's in the box
+
+Carrot2 provides a common infrastructure and a number of algorithms for [clustering](https://en.wikipedia.org/wiki/Cluster_analysis) of text. Out of the box, the Carrot2 distribution comes with:
+
+-   the [Java API](/java-api-basics/) and several [clustering algorithm implementations](/choosing-clustering-algorithm/),
+-   the [REST service](/rest-api-basics/) for mash-ups or integration with languages other than Java,
+-   the [Search Results Clustering](/getting-started/#demo-applications) demo application,
+-   the [Clustering Workbench](/getting-started/#clustering-your-own-data) application for more advanced users,
+-   code snippets and examples for reuse in your code.
+
+Additionally, several downstream projects provide integration between Carrot2 and popular document retrieval services:
+
+-   [Apache Solr](https://solr.apache.org) has [built-in support](https://solr.apache.org/guide/8_7/result-clustering.html) for clustering search results via Carrot2 algorithms (versions up to Solr 8.7 and starting with Solr 9),
+-   [elasticsearch-carrot2](https://github.com/carrot2/elasticsearch-carrot2) plugin provides search results clustering for [Elasticsearch](https://github.com/elastic/elasticsearch).
+
+---
+
+# Getting started
+
+The quickest way to try Carrot2 is to [install it on your own machine](#local-installation) and open the demo applications that come with it. For more options, such as Java or REST API, read on.
+
+## Demo applications
+
+The Carrot2 distribution comes with a search results clustering application. Once you [install Carrot2](#local-installation), you can use it to play with clustering of web search results provided by [eTools](https://etools.ch) and explore medical documents from the [PubMed database](https://www.ncbi.nlm.nih.gov/pubmed/).
+
+![Carrot2 search results clustering application, light theme.](/assets/apidocs/img/TbTA1UXo2w-1920.jpeg) ![Carrot2 search results clustering application, dark theme.](/assets/apidocs/img/ARMQHTDYbc-1920.jpeg)
+
+Screenshot of the Carrot2 search results clustering application showing clusters for query _data mining_.
+
+## Clustering your own data
+
+The Carrot2 distribution also comes with the Carrot2 Clustering Workbench — a more advanced application for clustering content from files, Solr or Elasticsearch instances. You can use it to test Carrot2 clustering with your own content.
+
+![Carrot2 Clustering Workbench, light theme.](/assets/apidocs/img/EJlvmS6KU4-1920.png) ![Carrot2 Clustering Workbench, dark theme.](/assets/apidocs/img/f5R951o8Ns-1920.png)
+
+Screenshot of the Carrot2 Clustering Workbench application clustering results from a local file.
+
+Workbench transfers the contents of your files or search results to the Carrot2 Document Clustering Server it was started from. The server keeps the data in memory for the duration of the clustering process. None of the data you submit is permanently stored or logged.
+
+### Excel, OpenOffice or CSV
+
+To cluster data from an Excel, OpenOffice or CSV spreadsheet:
+
+1.  Make sure your spreadsheet contains one document per row. The first row will be treated as a header with field names, for example:
+    
+    |  | A | B | C | D | E |
+    | --- | --- | --- | --- | --- | --- |
+    | 1 | id | title | question | score | views |
+    | 2 | 67 | PDF Viewer on Windows | I've tried Foxit and Adobe's reader, but I'm not satisfied with either. Foxit has update nagging for non-critical junk. | 39 | 1975 |
+    | 3 | 94 | What Windows services can I safely disable? | I'm trying to improve the boot time and general performance of a Windows XP machine and ... | 28 | 4808 |
+    | 4 | 135 | Log viewer on Windows | I'm a developer, and I generate big log files. I've tried several log viewer applications ... | 31 | 26011 |
+    
+    The spreadsheet can contain fields of all types; Workbench will try to identify the natural text fields to be used for clustering.
+    
+2.  [Start Carrot2](#local-installation) and open Carrot2 Clustering Workbench at [http://localhost:8080/frontend/#/workbench](http://localhost:8080/frontend/#/workbench) in a modern browser.
+    
+3.  Choose **Local file** in the **Data source** combo box and upload the spreadsheet with your data. If necessary, refine the selection of fields to cluster using the **Fields to cluster** check boxes.
+    
+4.  Press the **Cluster** button to generate the clusters.
+
+### Solr or Elasticsearch
+
+If your data is stored in Apache Solr or Elasticsearch:
+
+1.  Choose **Solr** or **Elasticsearch** in the **Data source** combo box.
+    
+2.  Provide the service URL of your search server and press the **Connect** button.
+    
+    Make sure that your server is configured to emit CORS HTTP headers, otherwise Workbench will not be able to query it.
+    
+3.  Choose the collection to search, type the query and press **Cluster**.
+
+### JSON file
+
+You can submit a file containing an array of flat JSON objects for clustering, for example:
+
+```json
+[
+  { title: "Title 1", body: "Text", views: 583 },
+  { title: "Title 2", body: "Text", views: 23 }
+]
+```
+
+Each object represents one document. The object can contain both textual and non-textual properties; Workbench will try to determine the fields containing natural text.
+
+To cluster the contents of a JSON file:
+
+1.  Choose **Local file** in the **Data source** combo box.
+    
+2.  Upload or drag and drop your JSON file.
+    
+3.  Choose the fields to cluster and press **Cluster**.
+    
+
+Workbench can also cluster files in the [Carrot2 legacy XML format](https://doc.carrot2.org/#section.architecture.input-xml), but that format is discouraged because it does not support arbitrary field types.
+
+## Local installation
+
+Install Carrot2 on your own machine to use the search results clustering and Workbench applications.
+
+To run Carrot2 on your machine:
+
+1.  [Download](https://github.com/carrot2/carrot2/releases) the latest release package.
+    
+2.  Follow the [Carrot2 Document Clustering Server](/rest-api-basics/#installation) installation instructions.
+    
+3.  Open [http://localhost:8080](http://localhost:8080) in a modern browser to access the applications.
+
+## APIs and integrations
+
+If you'd like to integrate Carrot2 with your existing systems, use one of the following options:
+
+-   the [Java API](/java-api-basics/),
+-   the [REST API](/rest-api-basics/) for other programming languages,
+-   [Apache Solr](https://solr.apache.org) has [built-in support](https://solr.apache.org/guide/8_7/result-clustering.html) for clustering search results via Carrot2 algorithms (versions up to Solr 8.7 and starting with Solr 9),
+-   [elasticsearch-carrot2](https://github.com/carrot2/elasticsearch-carrot2) plugin provides search results clustering for [Elasticsearch](https://github.com/elastic/elasticsearch).
+
+---
+
+# Java API Basics
+
+This article will walk you through the basics of the Carrot2 Java API.
+
+## Dependencies
+
+Carrot2 is a Java library (JAR) with artifacts published via Maven Central repositories. The following JAR contains the core APIs, language resources for English and the clustering algorithms:
+
+```xml
+<dependency>
+  <groupid>org.carrot2</groupid>
+  <artifactid>carrot2-core</artifactid>
+  <version>4.8.8</version>
+</dependency>
+```
+
+A corresponding Gradle dependency would look like this:
+
+```java
+implementation "org.carrot2:carrot2-core:4.8.8"
+```
+
+> [!WARNING]
+> **Clustering non-English languages**
+>
+> Additional JARs may be required to cluster documents in languages other than English. Please refer to the [Language components](/java-language-components/#other-languages) section to see what's needed.
+
+A binary Carrot2 distribution, including all examples, is always available at the project's [GitHub releases page](https://github.com/carrot2/carrot2/releases).
+
+## API workflow
+
+Using the Carrot2 Java API consists of the following steps:
+
+1.  setting up heavy, thread-safe, reusable components (language dictionaries and auxiliary resources combined in an instance of the `LanguageComponents` class),
+    
+2.  setting up lightweight, per-thread components (clustering algorithms),
+    
+3.  preparing input documents and performing the actual clustering.
+    
+
+### Heavy and lightweight components
+
+Initialization of heavy components (`LanguageComponents`) may take significant time. **Load them once and then reuse for all subsequent clustering calls**. Heavy components are thread-safe and can be reused or shared between threads.
+
+Lightweight components, such as clustering algorithm instances, are cheap to instantiate so you can create a throw-away instance on demand for each clustering call.
+
+### Clustering
+
+This section discusses code from the `E01_ClusteringBasics.java` example. It shows just the key elements required to process a stream of documents in English, without any parameter or language resource tuning.
+
+First, let's load the heavy components: the default resources for the English language. The loaded `LanguageComponents` instance is thread-safe and should be reused for any subsequent calls to clustering algorithms.
+
+```java
+// Our documents are in English so we load appropriate language resources.
+// This call can be heavy and an instance of LanguageComponents should be
+// created once and reused across different clustering calls.
+LanguageComponents languageComponents = LanguageComponents.loader().load().language("English");
+```
+
+Now it's time to create the lightweight component: an instance of a clustering algorithm. Let's pick the Lingo algorithm explicitly:
+
+```java
+LingoClusteringAlgorithm algorithm = new LingoClusteringAlgorithm();
+```
+
+Once we have the heavy and lightweight components initialized, we can assemble the input for clustering: a stream of `Document` instances. Each document must implement a single method that presents its clusterable text fields to the algorithm:
+
+```java
+void visitFields(BiConsumer<String, String> fieldConsumer);
+```
+
+In this example we will use hardcoded values from an array available in the `ExamplesData` class:
+
+```java
+static final String[][] DOCUMENTS_DATA_MINING = {
+  {
+    "http://en.wikipedia.org/wiki/Data_mining",
+    "Data mining -" + " Wikipedia, the free " + "encyclopedia",
+    "Article about knowledge-discovery in databases (KDD), the practice "
+        + "of automatically "
+        + "searching large stores of data for patterns."
+  },
+```
+
+Because the field visitor interface is a single method, it can be implemented using a closure. We convert the above data array into document instances dynamically using Java streams. Note how we only expose the title and the snippet fields; the URL is omitted because it is not really clusterable text content.
+
+```java
+// Create a stream of "documents" for clustering.
+// Each such document provides text content fields to a visitor.
+Stream<Document> documentStream =
+    Arrays.stream(ExamplesData.DOCUMENTS_DATA_MINING)
+        .map(
+            fields ->
+                (fieldVisitor) -> {
+                  fieldVisitor.accept("title", fields[1]);
+                  fieldVisitor.accept("content", fields[2]);
+                });
+```
+
+Everything is now ready to call the clustering algorithm and consume the result. Here we just print the top-level cluster labels and document counts to the console:
+
+```java
+// Perform clustering.
+List<Cluster<Document>> clusters;
+clusters = algorithm.cluster(documentStream, languageComponents);
+
+// Print cluster labels and a document count in each top-level cluster.
+for (Cluster<Document> c : clusters) {
+  String label = String.join("; ", c.getLabels());
+  System.out.println(label + ", documents: " + c.getDocuments().size());
+}
+```
+
+When executed, this example should result in this output:
+
+```plaintext
+Data Mining Software, documents: 13
+Knowledge Discovery, documents: 13
+Data Mining Process, documents: 12
+Data Mining Applications, documents: 11
+Data Mining Techniques, documents: 11
+```
+
+## Tweaking parameters
+
+Each clustering algorithm will have a different set of knobs to adjust its behavior. All algorithms in Carrot2 have public fields, documented in the generated JavaDoc documentation, that allow direct changes of an algorithm's settings. For example:
+
+```java
+LingoClusteringAlgorithm algorithm = new LingoClusteringAlgorithm();
+algorithm.desiredClusterCount.set(10);
+algorithm.preprocessing.wordDfThreshold.set(5);
+algorithm.preprocessing.phraseDfThreshold.set(5);
+algorithm.preprocessing.documentAssigner.minClusterSize.set(4);
+```
+
+Note that even primitive-type parameters like `wordDfThreshold` above have to use setter methods to modify their value. This is because arguments are validated early and out-of-range or otherwise incorrect values will trigger exceptions at the exact moment they are set in the code.
+
+When a parameter's type is an interface, the concrete type variable can be declared and configured prior to setting the final parameter. Local-variable type inference (`var`) available from Java 10 on is useful to keep these declarations compact and still have the compiler (and IDE) provide field suggestions upon typing:
+
+```java
+var factorizationFactory = new LocalNonnegativeMatrixFactorizationFactory();
+factorizationFactory.factorizationQuality.set(FactorizationQuality.HIGH);
+
+algorithm.matrixReducer.factorizationFactory = factorizationFactory;
+```
+
+Once an algorithm is configured, it can be reused across many subsequent (sequential) clustering calls. The [concurrency section](/java-concurrency/) discusses approaches to running algorithms in concurrent threads.
+
+## Customizing dictionaries
+
+The simplest way to customize word and label [filter dictionaries](/dictionaries/) is to copy the [default dictionaries](/dictionaries/#location-of-dictionary-files:java-api) to your application-specific location and provide a custom `ResourceLookup` implementation when loading language resources. The following example loads English resources from a class-relative classpath location.
+
+```java
+LanguageComponents custom =
+    LanguageComponents.loader()
+        // Note we restrict languages to just English because resources for
+        // other languages are missing from the location of resource lookup
+        // and would have caused an exception.
+        .limitToLanguages("English")
+        // and we substitute resource lookup locations with our custom location.
+        .withResourceLookup(provider -> new ClassRelativeResourceLookup(E03_Languages.class))
+        .load()
+        .language("English");
+```
+
+Loading English language resources from a class-relative classpath location.
+
+The [Language Components](/java-language-components/) section describes Carrot2 language resource management in detail, including [ephemeral dictionaries](/java-language-components/#ephemeral-dictionaries) for temporary per-clustering word and label filtering, [LanguageComponents customization](/java-language-components/#tweaking-components-directly) for replacing a stemmer or custom filtering, and [support for other languages](/java-language-components/#other-languages).
+
+---
+
+# Language Components
+
+In this section we describe the role and potential customization options for language-specific heavyweight components.
+
+`LanguageComponent` instances provide assistance and hints to improve the quality of clustering for a specific language. The resources associated with this task typically require costly processing to load and parse, so `LanguageComponent` instances should be **created early and reused for all subsequent clustering calls**.
+
+A single `LanguageComponent` instance can provide a number of resources to aid the algorithm in improving clustering quality:
+
+-   lemmatization (stemming) routines,
+-   tokenization (word decomposition) and decompounding routines,
+-   part-of-speech dictionaries,
+-   word or label filters ([dictionaries](/dictionaries/)).
+
+The above list is not restricted or complete: each algorithm may require a different set of components to function properly and each language will have a specific set of components that makes sense for that particular language. All available languages and their provided components (interfaces) can be enumerated via service point extension, as shown below.
+
+```java
+ServiceLoader<LanguageComponentsProvider> providers =
+    ServiceLoader.load(LanguageComponentsProvider.class);
+
+Map<String, List<LanguageComponentsProvider>> langToProviders = new TreeMap<>();
+for (LanguageComponentsProvider prov : providers) {
+  for (String lang : prov.languages()) {
+    langToProviders.computeIfAbsent(lang, (k) -> new ArrayList<>()).add(prov);
+  }
+}
+
+langToProviders.forEach(
+    (language, provList) -> {
+      System.out.println("  > " + language);
+      provList.forEach(
+          provider -> {
+            System.out.println("    [Provider: " + provider.name() + "]");
+            for (Class<?> componentClass : provider.componentTypes()) {
+              System.out.println("      Component: " + componentClass.getName());
+            }
+          });
+    });
+```
+
+The code above prints the following when executed, revealing providers and components supplied for the English language (other languages omitted):
+
+```plaintext
+> English
+  [Provider: Carrot2 Core (Stemmers)]
+    Component: org.carrot2.language.Stemmer
+  [Provider: Carrot2 Core (Tokenizers)]
+    Component: org.carrot2.language.Tokenizer
+  [Provider: Carrot2 Core (Lexical Data)]
+    Component: org.carrot2.language.LabelFilter
+    Component: org.carrot2.language.StopwordFilter
+  [Provider: Carrot2 Core (Label Formatter)]
+    Component: org.carrot2.text.preprocessing.LabelFormatter
+[...]
+```
+
+Each of the interfaces of a language component can be overridden. However, for the vast majority of applications only minor tweaks to the defaults are really needed. For example, adding ignorable terms and phrases specific to a given domain is a very helpful step to increase clustering quality (patent documents will have a different lexicon compared to an unrestricted e-mail corpus, for example). Let's take a look at how this is done first.
+
+> [!WARNING]
+> **Some algorithms may not support all languages**
+>
+> A clustering algorithm in Carrot2 may support only a subset of the languages available from the `LanguageComponentsProvider` extension point. Each clustering algorithm has a method called `supports(LanguageComponents lc)` which can be used to test whether the algorithm works with a given language.
+
+## Tweaking lexical filters
+
+Lexical filters are responsible for telling the algorithm whether a term or a candidate cluster label should be ignored. Such ignorable elements typically include function words like prepositions, conjunctions or domain-specific boilerplate language that is not a good candidate for a cluster.
+
+The Java API defines two components (interfaces) that are part of each loaded `LanguageComponents` instance:
+
+-   The `StopwordFilter` interface controls low-level filtering of individual terms:
+    
+    ```java
+    public interface StopwordFilter extends Predicate<CharSequence> {
+      /**
+       * @param word The word to test. Input words are guaranteed to be in lower case (consistent with
+       *     {@link Character#toLowerCase(int)}.
+       * @return Return {@code false} if the provided term should be ignored in processing.
+       */
+      boolean test(CharSequence word);
+    ```
+    
+-   The `LabelFilter` interface controls low-level filtering of undesired cluster labels.
+    
+    ```java
+    public interface LabelFilter extends Predicate<CharSequence> {
+      /**
+       * @param label The label to test. Input labels may have mixed case, depending on the algorithm
+       *     and their surface forms collected from input documents.
+       * @return Return {@code false} if the label candidate should be ignored in processing.
+       */
+      boolean test(CharSequence label);
+    ```
+    
+
+Both these components can be explicitly provided (or overridden at runtime) in a `LanguageComponents` instance but implementing a custom filter is often impractical. It is much easier to reuse the default implementation that builds filters using [filter dictionaries](/dictionaries/) encoded in JSON.
+
+To instantiate `LanguageComponents` for a particular language with a custom set of dictionary resources, copy the [default resources](/dictionaries/#location-of-dictionary-files) shipped with the distribution somewhere where your application can load them.
+
+The `LanguageComponentsLoader` class has a method to provide a custom resource loader (`ResourceLookup` implementation) responsible for locating any external resources language data may ask for.
+
+To restrict the number of loaded resources to only a subset of all available languages (and/or algorithms), use the loader's `limitToLanguages` and `limitToAlgorithms` methods. Here is a full example that loads English resources from a class-relative classpath location:
+
+```java
+LanguageComponents custom =
+    LanguageComponents.loader()
+        // Note we restrict languages to just English because resources for
+        // other languages are missing from the location of resource lookup
+        // and would have caused an exception.
+        .limitToLanguages("English")
+        // and we substitute resource lookup locations with our custom location.
+        .withResourceLookup(provider -> new ClassRelativeResourceLookup(E03_Languages.class))
+        .load()
+        .language("English");
+```
+
+Once loaded, the `LanguageComponents` object is ready to be used for subsequent clustering calls.
+
+Note that the language components loader does not track changes or reload anything automatically (this would be a costly operation). If your lexical resources change often, you'll have to resort to ephemeral dictionaries or a custom implementation of the filtering interfaces above.
+
+## Ephemeral dictionaries (lexical filters)
+
+When filters for labels or stop words change frequently, reloading a full set of dictionaries would be slow and impractical. Ephemeral dictionaries are compiled for each clustering call and layered on top of the default `LanguageComponents` implementations. Please note that this adds some additional cost to each clustering call.
+
+In the following example, the clustering algorithm uses the default language data for English but adds request-specific regular patterns to exclude undesirable labels:
+
+```java
+// Load the default dictionaries for English.
+LanguageComponents english =
+    LanguageComponents.loader()
+        .limitToLanguages("English")
+        .limitToAlgorithms(new LingoClusteringAlgorithm())
+        .load()
+        .language("English");
+
+LingoClusteringAlgorithm algorithm = new LingoClusteringAlgorithm();
+
+// Create an ephemeral label filter by providing a dictionary with a
+// few regexp exclusion patterns.
+DefaultDictionaryImpl labelFilter = new DefaultDictionaryImpl();
+labelFilter.regexp.set("(?i).*data.*", "(?i).*mining.*");
+algorithm.dictionaries.labelFilters.set(List.of(labelFilter));
+```
+
+## Tweaking `LanguageComponents`
+
+When the default dictionaries or other components fall short of requirements, a custom replacement may be provided. A `LanguageComponents` instance consists of a set of interfaces and suppliers providing implementations of these interfaces. We can override any of these suppliers, creating a custom language preprocessing pipeline.
+
+As an example, let's modify the English pipeline to use a custom word stemming component. The supplier for this component always returns the same closure, converting the input to lower case:
+
+```java
+Supplier<Stemmer> stemmerSupplier;
+stemmerSupplier = () -> (word) -> word.toString().toLowerCase(Locale.ROOT);
+```
+
+We will also replace the default `StopwordFilter` and `LabelFilter` components with custom filters based on hardcoded rules:
+
+```java
+// Ignore words from the list and anything shorter than 4 characters.
+final Set<String> ignored = new HashSet<>(Arrays.asList("from", "what"));
+final StopwordFilter wordFilter =
+    (word) -> {
+      // Ignore any word shorter than 4 characters or on the explicit exclusion list.
+      return word.length() >= 4 && !ignored.contains(word.toString());
+    };
+
+final LabelFilter labelFilter =
+    (label) -> {
+      // Ignore any label that has a substring 'data' in it.
+      return !label.toString().toLowerCase(Locale.ROOT).contains("data");
+    };
+```
+
+Note how the initialization of the `ignored` hash set is pulled out of the supplier. The cost of setting up a heavy component (creating the hash set itself in this case) can be high but once set up, suppliers should return instances of the component quickly.
+
+Once we have custom suppliers, overriding their default implementations for English is trivial:
+
+```java
+LanguageComponents customized =
+    LanguageComponents.loader()
+        .load()
+        .language("English")
+        .override(Stemmer.class, stemmerSupplier)
+        // Word and label filters are thread-safe here so we
+        // supply the same instance all the time.
+        .override(StopwordFilter.class, () -> wordFilter)
+        .override(LabelFilter.class, () -> labelFilter);
+```
+
+## Support for other languages
+
+The core Carrot2 JAR supports only a limited set of popular languages. Additional modules add support for other languages and bring in extra resources required for these languages to work properly.
+
+All language extensions live under the `org.carrot2.lang` artifact group namespace. Note that many of them come with sizeable dependencies of their own, like [Apache Lucene](https://lucene.apache.org/) analyzers or dictionaries.
+
+-   `carrot2-lang-lucene-chinese`: Chinese (traditional and simplified).
+-   `carrot2-lang-lucene-japanese`: Japanese.
+-   `carrot2-lang-lucene-korean`: Korean.
+-   `carrot2-lang-lucene`: adds support for many other languages supported by the [Apache Lucene](https://lucene.apache.org/) project.
+-   `carrot2-lang-polish`: Polish.
+
+A language extension is automatically added to the list of supported language components if it can be located and loaded by Java's standard `ServiceLoader`.
+
+---
+
+# Extension Points
+
+This article discusses dynamic discovery of available Carrot2 components via service extension points.
+
+Many Carrot2 components, including algorithms, language components and their building blocks, are implemented as service extension points. While they can be referenced directly using explicit class names (`new LingoClusteringAlgorithm()`), you can also enumerate and inspect their properties dynamically.
+
+The following code enumerates all available algorithm providers, checks if the given algorithm supports the English language and clusters the same stream of documents repeatedly.
+
+```java
+List<ClusteringAlgorithmProvider> providers =
+    ServiceLoader.load(ClusteringAlgorithmProvider.class).stream()
+        .map(Provider::get)
+        .collect(Collectors.toList());
+
+for (ClusteringAlgorithmProvider provider : providers) {
+  System.out.println("Clustering algorithm: " + provider.name() + "\n");
+  ClusteringAlgorithm algorithm = provider.get();
+  if (algorithm.supports(english)) {
+    List<Cluster<Document>> clusters =
+        algorithm.cluster(ExamplesData.documentStream(), english);
+    ExamplesCommon.printClusters(clusters);
+  } else {
+    String name = english.language();
+    System.out.println("  (Language not supported: " + name + ").");
+  }
+}
+```
+
+A similar service extension point exists for language component providers. This time we use a facade method that does additional sanity checks for us before returning the result:
+
+```java
+System.out.println(
+    "Language components for the following languages are available:\n  "
+        + String.join(", ", LanguageComponents.loader().load().languages()));
+```
+
+---
+
+# Algorithms and Concurrency
+
+This article discusses approaches and pitfalls of running clustering algorithms in concurrent environments.
+
+## Thread-safety
+
+The following sentences explain the contracts required for concurrent use of Carrot2 Java API components:
+
+-   **clustering algorithm instances are not thread-safe** and cannot be used by multiple threads in parallel,
+-   **language component instances are thread-safe** and **should** be used and reused by parallel threads.
+
+Contrary to the 3.x line of Carrot2, the 4.x line has no "managed" support for caching, reusing or managing concurrency of clustering algorithm instances (previously provided by the `Controller` instance). This is a deliberate decision: algorithm instances are lightweight (cheap to create and discard) and modern JVMs have much better garbage collection mechanisms.
+
+The following sections of this article show various approaches to configuring the algorithm once and then reusing it in subsequent, possibly concurrent, clustering calls.
+
+## Ephemeral instances
+
+The simplest way to achieve thread-safety is to create the algorithm instance on the fly, configure it appropriately and then discard it after the clustering completes. A simple pattern here would be to create a function that transforms a stream of documents into a list of clusters:
+
+```java
+Function<Stream<Document>, List<Cluster<Document>>> processor =
+    (documentStream) -> {
+      // Algorithm instances are created per-call (per-thread)
+      LingoClusteringAlgorithm algorithm = new LingoClusteringAlgorithm();
+      // ...configured in place
+      algorithm.preprocessing.phraseDfThreshold.set(10);
+      // and discarded once clustering call completes.
+      return algorithm.cluster(documentStream, english);
+    };
+
+runConcurrentClustering(processor);
+```
+
+An important assumption here is that the `LanguageComponents` object (`english` in the example above) has been initialized beforehand (once) and is reused. See the [Language components](/java-language-components/) page for more information on initialization and customization of language resources.
+
+## Cloning preconfigured instances
+
+Sometimes the configuration can become fairly complex. Clustering algorithm instances can be converted into and recreated from a map, so we can extract all the details from the preconfigured instance and then _deep-clone_ it on demand, as this example shows:
+
+```java
+// Apply any configuration tweaks once.
+LingoClusteringAlgorithm preconfigured = new LingoClusteringAlgorithm();
+preconfigured.preprocessing.phraseDfThreshold.set(10);
+preconfigured.desiredClusterCount.set(10);
+preconfigured.matrixReducer.factorizationFactory =
+    new NonnegativeMatrixFactorizationKLFactory();
+
+// Populate the map with algorithm and its attributes.
+Map<String, Object> attrs = Attrs.toMap(preconfigured);
+
+// Reuse the previously populated map to create a new cloned instance.
+Function<Stream<Document>, List<Cluster<Document>>> processor =
+    (documentStream) -> {
+      ClusteringAlgorithm cloned;
+      cloned = Attrs.fromMap(ClusteringAlgorithm.class, attrs);
+      return cloned.cluster(documentStream, english);
+    };
+
+runConcurrentClustering(processor);
+```
+
+---
+
+# REST API Basics
+
+This article will walk you through the methods offered by the Carrot2 HTTP/REST service.
+
+Carrot2 Document Clustering Server (DCS) exposes Carrot2 clustering as a stateless HTTP/REST service. The DCS contains:
+
+-   HTTP REST service endpoints for [document clustering](#clustering), dynamic inspection of [service components](#service-configuration) and an [OpenAPI descriptor](#openapi),
+    
+-   a search engine-like application for clustering data from public sources, such as web search results or PubMed abstracts,
+    
+-   [Clustering Workbench](/getting-started/#clustering-your-own-data), a browser-based application for more advanced users wishing to cluster content from local files (Excel, CSV, JSON), Solr or Elasticsearch engines,
+    
+-   a few Java examples that make use of [model classes](#models) and query the REST API,
+    
+-   a built-in [Jetty](https://www.eclipse.org/jetty/) HTTP server,
+    
+-   this documentation.
+    
+
+In the examples below we will refer to the DCS and the REST service interchangeably, although the service application context can be separated and deployed on any other web application container, such as [Apache Tomcat](https://tomcat.apache.org/).
+
+## Installation and running
+
+To install the Document Clustering Server:
+
+1.  Make sure you have Java 21 or later available in your system or use a Docker container to run the DCS.
+    
+2.  Download the latest Carrot2 [release](https://github.com/carrot2/carrot2/releases) and extract the archive to a local folder.
+    
+3.  Run the DCS:
+    
+    ```shell
+    $ cd dcs
+    $ ./dcs
+    ```
+    
+    By default, the DCS will bind to port 8080. To change the port number, use the `--port` command line parameter.
+    
+    ```shell
+    $ dcs --port 8080
+    09:47:32: DCS context initialized [algorithms: [Bisecting K-Means, Lingo, STC], templates: [frontend-default, lingo, stc, bkmeans]]
+    09:47:32: Service started on port 8080.
+    ```
+    
+    To start the DCS with only the `/service` REST API context, omitting the demo web application, Clustering Workbench and documentation, use the `--service-only` option:
+    
+    ```shell
+    $ dcs --service-only
+    ```
+    
+    This is useful when deploying the DCS in production environments where the bundled web applications are not needed.
+    
+    If you need to alter the default JVM options (for example, to increase the heap), define the `DCS_OPTS` environment variable and pass any required Java JVM options there. For example (Linux):
+    
+    ```shell
+    $ export DCS_OPTS=-Xmx2g
+    ```
+    
+4.  Alternatively, you may use a Docker container to run the DCS. Here is an example using Java 21 and Alpine Linux:
+    
+    ```shell
+    docker run -it --rm -v "$(pwd)/dcs:/dcs" -p 8080:8080 eclipse-temurin:21-jre-alpine /dcs/dcs
+    ```
+    
+    The `-p 8080:8080` maps the container's default port 8080 to the host's port 8080.
+    
+5.  Once started, the DCS is ready to accept requests:
+    
+    -   [http://localhost:8080/service/](http://localhost:8080/service/) – Carrot2 REST API,
+        
+    -   [http://localhost:8080/service/openapi](http://localhost:8080/service/openapi) – OpenAPI documentation,
+    -   [http://localhost:8080/frontend/](http://localhost:8080/frontend/) – search engine application,
+    -   [http://localhost:8080/frontend/#/workbench](http://localhost:8080/frontend/#/workbench) – Carrot2 Clustering Workbench,
+    -   [http://localhost:8080/doc](http://localhost:8080/doc) – this documentation.
+
+## API workflow
+
+The document clustering service exposes two endpoints:
+
+**/service/cluster**
+
+Performs [clustering](#clustering) of the documents provided in JSON format, returns clusters in JSON format. This endpoint is stateless; the result is fully determined by the contents of the request JSON.
+
+**/service/list**
+
+Returns the list of available algorithms, their supported languages and preconfigured [request templates](/dcs-templates/).
+
+The simplest way to perform clustering is to invoke the [/service/cluster](#clustering) endpoint with a hardcoded algorithm and language, such as `Lingo` and `English`. In a more advanced scenario, you may want to first request the list of algorithms and languages from [/service/list](#service-configuration).
+
+## Clustering
+
+To cluster documents, send a POST request to the `/service/cluster` endpoint containing a JSON object with the documents to cluster, the clustering algorithm and language to use and, optionally, clustering parameters to apply.
+
+```json
+POST /service/cluster HTTP/1.1
+Host: localhost:8080
+
+{
+  "algorithm": "Lingo",
+  "language": "English",
+  "parameters": {
+    "preprocessing": {
+      "documentAssigner": {
+        "exactPhraseAssignment": true
+      }
+    }
+  },
+  "documents": [
+    { "title": "PDF Viewer on Windows" },
+    { "title": "Firefox PDF plugin to view PDF in browser on Windows" },
+    { "title": "Limit CPU usage for flash in Firefox?" }
+  ]
+}
+```
+
+An example Carrot2 REST API clustering request.
+
+The JSON object passed as request body supports the following properties:
+
+**algorithm**
+
+The algorithm to use to perform clustering, required. You can get the list of clustering algorithms available in the DCS from the [service configuration](#service-configuration) endpoint.
+
+**language**
+
+The language in which to perform clustering, required. You can get the list of languages supported by each clustering algorithm from the [service configuration](#service-configuration) endpoint.
+
+**documents**
+
+Documents to cluster, required.
+
+Each element in the array represents one document. Each document is a JSON object with property names denoting field names and property values representing the text to cluster. Field values must be strings or arrays of strings.
+
+You should limit input documents to just those fields that should be clustered.
+
+**parameters**
+
+Values of algorithm-specific parameters, optional. See the reference page of a specific algorithm, such as [Lingo parameters](/lingo-parameters/), for the list of parameters and the JSON structure they are arranged in.
+
+The easiest way to tune parameter values is to use Carrot2 Workbench, where you can observe the results in real time and [get the parameter JSON](/tuning-clustering/#tuning-parameters:workbench) ready to paste into your request.
+
+To encapsulate the common parts of the request, you can use the [request templates](/dcs-templates/) feature. Finally, the clustering endpoint supports a number of GET parameters described in the [OpenAPI](#openapi) descriptor.
+
+The response will contain a JSON object similar to the one shown below.
+
+```json
+{
+  "clusters": [
+    {
+      "labels": [
+        "Firefox"
+      ],
+      "documents": [
+        1,
+        2
+      ],
+      "clusters": [],
+      "score": 0.17439038910197008
+    },
+    {
+      "labels": [
+        "Windows"
+      ],
+      "documents": [
+        0,
+        1
+      ],
+      "clusters": [],
+      "score": 0.2183744736336805
+    }
+  ]
+}
+```
+
+The **clusters** property contains a potentially recursive hierarchy of document clusters, where each cluster has the following properties:
+
+**labels**
+
+Cluster description label or labels.
+
+**documents**
+
+An array of references to documents contained in the cluster. Each reference is a 0-based index of the document within the [documents array](#clustering:request:documents) provided in the clustering request.
+
+**clusters**
+
+An array of subclusters of this cluster. The array will be empty if the algorithm does not support hierarchical clustering or subclusters could not be created.
+
+**score**
+
+The cluster's quality score. The score is not normalized in any way but represents relative quality of each cluster within this request.
+
+### Simple example
+
+To make a quick clustering test, create a file called `clustering-request.json` with the following contents:
+
+```json
+{
+  "language": "English",
+  "algorithm": "Lingo",
+  "documents": [
+    { "title": "PDF Viewer on Windows" },
+    { "title": "Firefox PDF plugin to view PDF in browser on Windows" },
+    { "title": "Limit CPU usage for flash in Firefox?" }
+  ]
+}
+```
+
+We need to know the algorithm to be used for clustering and the language in which our documents are written, so that appropriate preprocessing is applied to the input text before clustering. In this example we will use hardcoded values for the `Lingo` algorithm and the `English` language.
+
+Assuming the DCS is running in the background, the clustering service's default endpoint is at `http://localhost:8080/service/cluster`. We are ready to send the above JSON for clustering using a command-line tool, such as `curl`:
+
+```bash
+curl -X POST --header "Content-Type: text/json" --data-binary @cluster-request.json "http://localhost:8080/service/cluster?indent"
+```
+
+Note the MIME type for JSON must be set to `Content-Type: text/json`.
+
+The response puts documents `1` and `2` in the _Firefox_ cluster and documents `0` and `1` in the _Windows_ cluster. This illustrates the fact that certain algorithms can assign the same document to multiple clusters.
+
+```json
+{
+  "clusters": [
+    {
+      "labels": [
+        "Firefox"
+      ],
+      "documents": [
+        1,
+        2
+      ],
+      "clusters": [],
+      "score": 0.17439038910197008
+    },
+    {
+      "labels": [
+        "Windows"
+      ],
+      "documents": [
+        0,
+        1
+      ],
+      "clusters": [],
+      "score": 0.2183744736336805
+    }
+  ]
+}
+```
+
+### Per-request dictionaries
+
+This example will demonstrate how to override clustering algorithm parameters and provide per-request label exclusions.
+
+First, make the following clustering request:
+
+```json
+{
+  "algorithm": "Lingo",
+  "language": "English",
+  "documents": [
+    { "title": "PDF Viewer configuration issue on Windows" },
+    { "title": "Firefox plugin configuration issue on Windows" },
+    { "title": "CPU usage for flash in Firefox" }
+  ]
+}
+```
+
+You will notice that the algorithm created two clusters: _Configuration Issue on Windows_ and _Firefox_. Some users may perceive the former phrase as non-informative and may wish to re-run clustering with the phrase excluded from cluster labeling.
+
+You can achieve this by providing the [dictionaries](/lingo-parameters/#dictionaries) parameter for the Lingo algorithm. The parameter specifies the label exclusions to apply to the specific clustering request.
+
+The following request excludes from labeling all phrases containing the word _issue_ and also the word _configuration_. See the [Dictionaries](/dictionaries/) page for a detailed description of dictionary types and entry syntax.
+
+```json
+{
+  "algorithm": "Lingo",
+  "language": "English",
+  "parameters": {
+    "dictionaries": {
+      "labelFilters": [
+        {
+          "glob": [
+            "* issue *",
+            "configuration"
+          ]
+        }
+      ]
+    }
+  },
+  "documents": [
+    { "title": "PDF Viewer configuration issue on Windows" },
+    { "title": "Firefox plugin configuration issue on Windows" },
+    { "title": "CPU usage for flash in Firefox" }
+  ]
+}
+```
+
+With the extra label filters in place, the algorithm will create two clusters labeled _Firefox_ and _Windows_.
+
+## Service configuration
+
+To receive the list of available clustering algorithms and languages, make a GET request to the `/list` endpoint.
+
+```json
+GET /service/list HTTP/1.1
+Host: localhost:8080
+
+{
+  "algorithms" : {
+    "Bisecting K-Means" : [
+      "Arabic",
+      "English",
+      ...
+    ],
+    "Lingo" : [
+      ...
+    ],
+    "STC" : [
+      ...
+    ]
+  },
+  "templates" : {
+    "frontend-default": {
+      "algorithm" : "English",
+      "language" : "Lingo"
+    },
+    "lingo": { ... },
+    "stc": { ... },
+    "bkmeans": { ... }
+  }
+}
+```
+
+Carrot2 REST API service configuration request and response.
+
+Note that each algorithm has an associated list of languages it supports. The `templates` block enumerates preconfigured [request templates](/dcs-templates/).
+
+## Request and response Java models
+
+While it is perfectly fine to assemble the request JSON by hand, the DCS distribution comes with data model Java classes that can be used to build requests and parse responses. The example shown in the previous section can be expressed in Java code by the following snippet:
+
+```java
+LingoClusteringAlgorithm algorithm = new LingoClusteringAlgorithm();
+algorithm.preprocessing.phraseDfThreshold.set(1);
+algorithm.preprocessing.wordDfThreshold.set(1);
+
+ClusterRequest request = new ClusterRequest();
+request.algorithm = LingoClusteringAlgorithm.NAME;
+request.language = "English";
+request.parameters = Attrs.extract(algorithm);
+request.documents =
+    Stream.of("foo bar", "bar", "baz")
+        .map(
+            value -> {
+              ClusterRequest.Document doc = new ClusterRequest.Document();
+              doc.setField("field", value);
+              return doc;
+            })
+        .collect(Collectors.toList());
+```
+
+The request can then be serialized into JSON using the [Jackson](https://github.com/FasterXML/jackson) library. The DCS Java examples contain a few command-line applications that make extensive use of these model classes; please refer to them for details.
+
+Alternatively, the [OpenAPI descriptor](#openapi) can be used to generate service binding code for Java and many other languages.
+
+## OpenAPI service descriptor
+
+The DCS comes with an [OpenAPI](https://github.com/OAI/OpenAPI-Specification) service specification descriptor, by default accessible at: [http://localhost:8080/service/openapi/dcs.yaml](http://localhost:8080/service/openapi/dcs.yaml). This descriptor contains documentation and working examples for all service endpoints and parameters.
+
+The DCS ships with three OpenAPI specification browsers:
+
+-   [Swagger](http://localhost:8080/service/openapi/swagger/index.html) (recommended),
+-   [RapiDoc](http://localhost:8080/service/openapi/rapidoc/index.html),
+-   [ReDoc](http://localhost:8080/service/openapi/redoc/index.html).
+
+![RapiDoc's representation of the DCS OpenAPI descriptor.](/assets/apidocs/img/fI1Doh2cYu-1920.png)
+
+RapiDoc's representation of the DCS OpenAPI descriptor.
+
+---
+
+# Request Templates
+
+This section introduces request templates and why they can be useful to detach algorithm configuration from actual clustering requests.
+
+As mentioned in the [introduction](/rest-api-basics/#clustering), a clustering query is self-contained and must carry the three required elements: algorithm name, language and documents to be clustered. In practice, the first two elements will rarely change – once the algorithm for a particular task is chosen, it will probably remain constant for all clustering requests. In situations like this we can pull out the constant part of the query into a **template** and use basic composition with the body of a query to get the final request.
+
+Another useful application of templates is to detach the algorithm and its configuration from the logic that queries the clustering service or to group different algorithms and their tuning variants under much easier to remember aliases.
+
+## How to create a request template?
+
+Let's explain it by walking through a simple example. For a request body like the one shown below, we can pull out everything up to the documents section:
+
+```json
+{
+  "language": "English",
+  "algorithm": "Lingo",
+  "documents": [
+    { "title": "PDF Viewer on Windows" },
+    { "title": "Firefox PDF plugin to view PDF in browser on Windows" },
+    { "title": "Limit CPU usage for flash in Firefox?" }
+  ]
+}
+```
+
+Let's create a file called `04 foo.json` under the DCS-relative path: `web/service/templates/04 foo.json`. The name (identifier) of the template is embedded in the file name: it is `foo`. The number in front of the alphanumeric name is always stripped (but it is used to sort the templates for display purposes).
+
+```json
+{
+  "language": "English",
+  "algorithm": "Lingo",
+  "parameters": {
+    "preprocessing": {
+      "phraseDfThreshold": 1,
+      "wordDfThreshold": 1
+    }
+  }
+}
+```
+
+The `foo` template contains constant (but overridable) elements of our clustering query. Once the DCS is started we can see if the template has been loaded by looking at the startup log message or by running a GET query against the `/list` endpoint:
+
+```json
+...
+  "templates" : [
+    "frontend-default",
+    "lingo",
+    "stc",
+    "bkmeans",
+    "foo"
+  ]
+}
+```
+
+Armed with the template `foo` we can now assemble a much simpler clustering request containing just the documents to be clustered:
+
+```json
+{
+  "documents": [
+    { "field": "foo bar" },
+    { "field": "bar" },
+    { "field": "baz" }
+  ]
+}
+```
+
+When posting the documents for clustering, use the `template` request parameter to provide the template name (`foo` in our case):
+
+```bash
+curl -X POST --header "Content-Type: text/json" --data-binary @template-request.json "http://localhost:8080/service/cluster?indent&template=foo"
+```
+
+---
+
+# Dictionaries
+
+Dictionaries help Carrot2 to improve the quality of clustering for a specific language. This section discusses the available dictionaries and ways of tuning them to match the content you cluster.
+
+A dictionary defines a set of words or phrases that should be ignored when clustering content in a specific language. Carrot2 comes with basic dictionary files for all the supported languages. Additionally, you can provide per-request dictionaries in the REST API and configure ephemeral dictionaries using the Java API.
+
+## Types of dictionaries
+
+Carrot2 supports two types of dictionaries:
+
+**Word filters**
+
+The set of words, commonly known as _stop words_, that should be ignored during clustering. Typically, word filters would contain function words, such as _of_ or _between_.
+
+If a word is filtered out, it will not have influence on the clusters the algorithm creates, but may still appear in cluster labels, such as _University of Washington_, to aid readability.
+
+Word filters are stored in the [JSON syntax](#syntax) for each language separately in a file named **_lang_.word-filters.json**, where _lang_ is the name of the language, for example **english.word-filters.json**. [Location of the dictionary files](#location-of-dictionary-files) is application-specific.
+
+**Label filters**
+
+The set of words or phrases that must not be used as cluster labels. You can use label filters to suppress offensive or non-informative labels, such as _Official website_.
+
+Label filters are stored in the [JSON syntax](#syntax) for each language separately in a file named **_lang_.label-filters.json**, where _lang_ is the name of the language, for example **english.label-filters.json**. [Location of the dictionary files](#location-of-dictionary-files) is application-specific.
+
+## Location of dictionary files
+
+Carrot2 Document Clustering Server (REST API) loads dictionaries from an [explicit non-configurable location](#location-of-dictionary-files:document-clustering-server) provided below. The Java API does not dictate the location of these resources, but comes with [reasonable defaults](#location-of-dictionary-files:java-api) and a way to load them from a [custom location](/java-api-basics/#customizing-dictionaries).
+
+### Document Clustering Server
+
+The Document Clustering Server reads dictionary files from the `web/service/resources` directory in the server's distribution directory. For changes applied to dictionary files to take effect, you need to restart the Document Clustering Server.
+
+### Java API
+
+By default, Carrot2 Java API will try to read dictionaries from the JAR file from which the supplier of its corresponding `LanguageComponents` implementation comes. The following table presents source JARs and their resource package for the languages of the standard Carrot2 distribution.
+
+| Language(s) | JAR path (package) | JAR |
+| --- | --- | --- |
+| Dutch, English, Finnish, French, German, Hungarian, Italian, Norwegian, Portuguese, Romanian, Russian, Spanish, Swedish, Turkish | `org/carrot2/language` | `carrot2-core-4.8.8.jar` |
+| Arabic, Armenian, Brazilian, Bulgarian, Croatian, Czech, Estonian, Galician, Greek, Hindi, Indonesian, Irish, Latvian, Lithuanian, Thai | `org/carrot2/language/extras` | `carrot2-lang-lucene-4.8.8.jar` |
+| Chinese-Simplified, Chinese-Traditional | `org/carrot2/language/chinese` | `carrot2-lang-lucene-chinese-4.8.8.jar` |
+| Japanese | `org/carrot2/language/japanese` | `carrot2-lang-lucene-japanese-4.8.8.jar` |
+| Korean | `org/carrot2/language/korean` | `carrot2-lang-lucene-korean-4.8.8.jar` |
+| Polish | `org/carrot2/language/polish` | `carrot2-lang-polish-4.8.8.jar` |
+
+Location of dictionary resources for the corresponding languages in the standard Carrot2 distribution.
+
+Note that you should not modify the default dictionaries in place. Instead, copy the relevant dictionaries to your application-specific location and [load them from that location](/java-api-basics/#customizing-dictionaries).
+
+## Syntax
+
+Both the word and label filter dictionaries use a common syntax based on _matchers_. An example word or label filter dictionary is shown below.
+
+```json
+{
+  "exact": [
+    "Literal case-sensitive match"
+  ],
+  "glob": [
+    "starts with phrase *",
+    "* contains words *"
+  ],
+  "regexp": [
+    "(?).+BadLabel.+",
+    "(?)^[0-9]\\s*.*"
+  ]
+}
+```
+
+An example word or label filter dictionary with entries of three different matcher types.
+
+A matcher entry is a description of how to determine whether a word or label should be filtered out. The `exact`, `glob` and `regexp` properties are optional and can contain an array of string entries for the specific matcher types, described in the following sections. If a word or a label matches _any_ matcher of any type, it will be filtered out.
+
+> [!WARNING]
+> **Heads up, word and label character case!**
+>
+> When performing **word filtering**, Carrot2 will check the **lower-cased** version of each word against the dictionary. This is to make it easy to paste a lower-cased list of stop words into the dictionary. This also means that mixed-case entries will never match any input word.
+>
+> On the other hand, when performing **label filtering**, Carrot2 will use the **case-sensitive** version of the label, as produced by the clustering algorithm. This means that your label filtering entries must take character case into account or use a matcher type which is oblivious to character case, such as the [`glob`](#syntax:glob-matcher) matcher.
+
+### Exact matcher
+
+Exact matchers require **exact, case-sensitive** equality between the word or phrase and the dictionary entry. Exact matcher entries are fast to parse and very fast to apply during clustering.
+
+```json
+{
+  "exact": [
+    "DevOps",
+    "Windows 2000"
+  ]
+}
+```
+
+An example label filter dictionary with two `exact` matcher entries.
+
+The above label dictionary definitions will match labels _DevOps_ and _Windows 2000_, but will not match _Devops_ or _Windows 2000 machine_.
+
+For case-insensitive matching, use [glob matchers](#syntax:glob-matcher) (preferably) or case-insensitive [regular expression matchers](#syntax:regular-expression-matcher).
+
+### Glob matcher
+
+Glob matcher allows simple word-based wildcard matching. The primary use case of the glob matcher is case-insensitive matching of literal phrases, as well as "begins with…", "ends with…" or "contains…" types of expressions. Glob matcher entries are fast to parse and very fast to apply.
+
+```json
+{
+  "glob": [
+    "more information",
+    "more information *",
+    "* about *",
+    "big ?",
+    "+ apple"
+  ]
+}
+```
+
+An example label filter dictionary with `glob` matcher entries.
+
+#### Matching rules
+
+-   Each entry must consist of one or more space-separated tokens.
+    
+-   A token is a sequence of arbitrary characters, such as words, numbers, identifiers.
+    
+-   Matching is case-insensitive by default. Letter case normalization is performed based on the `ROOT` Java locale, which performs language-neutral case conflation according to Unicode rules.
+    
+-   A token put in single or double quotes, for example `"Rating***"`, is taken literally: matching is case-sensitive, the `*` character inside quoted tokens is allowed and compared literally.
+    
+-   To include quote characters in the token, escape them with the `\` character, for example: `\"information\"`.
+    
+-   The following wildcard-matching tokens are recognized:
+    
+    -   The `?` token matches exactly one (any) word (possessive operator).
+        
+    -   The `*` token matches zero or more words (possessive operator).
+        
+    -   The `*?` token matches zero or more words (reluctant operator).
+        
+    -   The `+` token matches one or more words (possessive operator). This operator is functionally equivalent to: `? *`.
+        
+    -   The `+?` token matches one or more words (reluctant operator). This operator is functionally equivalent to: `? *?`.
+        
+    
+    A few restrictions apply to wildcard operators.
+    
+    -   Wildcard characters (`*`, `+`) cannot be used to express prefixes or suffixes. For example, `programm*` is not supported.
+        
+    -   `*?` and `+?` wildcards are _reluctant_ matchers in the regular expression matching sense: that is, they match the _minimal_ sequence of tokens until the next token in the pattern.
+        
+    -   `*` and `+` wildcards are _possessive_ matchers in the regular expression matching sense: that is, they match the _maximum_ sequence of tokens until the next token in the pattern.
+        
+    -   Greedy operators are not supported.
+
+#### Example entries
+
+The following table shows a number of example glob entries. The "Non-matching strings" column also has an explanation of why there is no match.
+
+<table class="glob-examples"><thead><tr><th>Entry</th><th>Matching strings</th><th>Non-matching strings</th></tr></thead><tbody><tr><td><code>more&nbsp;information</code></td><td><p><code>More information</code></p><p><code>MORE INFORMATION</code></p></td><td><p><code>more informations</code><span class="explanation">'informations' does not match pattern token 'information'.</span></p><p><code>more information about</code><span class="explanation">Pattern does not contain wildcards, only 2-word strings can match.</span></p><p><code>some more information</code><span class="explanation">Pattern does not contain wildcards, only 2-word strings can match.</span></p></td></tr><tr><td><code>more&nbsp;information&nbsp;*</code></td><td><p><code>more information</code></p><p><code>More information about</code></p><p><code>More information about a</code></p></td><td><p><code>more informations</code><span class="explanation">'informations' does not match pattern token 'information'.</span></p><p><code>more informations about</code><span class="explanation">'informations' does not match pattern token 'information'.</span></p><p><code>some more information</code><span class="explanation">Pattern does not have wildcards at the beginning, matching strings must start with 'more information'.</span></p></td></tr><tr><td><code>*&nbsp;information&nbsp;*</code></td><td><p><code>information</code></p><p><code>more information</code></p><p><code>information about</code></p><p><code>a lot more information on</code></p></td><td><p><code>informations</code><span class="explanation">'informations' does not match pattern token 'information'.</span></p><p><code>more informations about</code><span class="explanation">'informations' does not match pattern token 'information'.</span></p><p><code>some more informations</code><span class="explanation">'informations' does not match pattern token 'information'.</span></p></td></tr><tr><td><code>+&nbsp;information</code></td><td><p><code>too much information</code></p><p><code>more information</code></p></td><td><p><code>information</code><span class="explanation"><code>+</code> wildcard requires at least one word before 'information'.</span></p><p><code>more information about</code><span class="explanation">'about' is an extra word not covered by the pattern.</span></p></td></tr><tr><td><code>"Information"&nbsp;*</code></td><td><p><code>Information</code></p><p><code>Information about</code></p><p><code>Information ABOUT</code></p></td><td><p><code>information</code><span class="explanation">"Information" token is case-sensitive, it does not match 'information'.</span></p><p><code>information about</code><span class="explanation">"Information" token is case-sensitive, it does not match 'information'.</span></p><p><code>Informations about</code><span class="explanation">'Informations' does not match pattern token "Information".</span></p></td></tr><tr><td><code>data ?</code></td><td><p><code>data mining</code></p></td><td><p><code>data</code><span class="explanation"><code>?</code> operator requires a word after "data".</span></p><p><code>data mining research</code><span class="explanation">"research" token does not match the pattern.</span></p></td></tr><tr><td><code>"Programm*"</code></td><td><p><code>Programm*</code></p></td><td><p><code>Programmer</code><span class="explanation">"Programm*" token is taken literally, it matches only 'Programm*'.</span></p><p><code>Programming</code><span class="explanation">"Programm*" token is taken literally, it matches only 'Programm*'.</span></p></td></tr><tr><td><code>\"information\"</code></td><td><p><code>"information"</code></p><p><code>"INFOrmation"</code><span class="explanation">Escaped quotes are taken literally, so the match is case-insensitive.</span></p></td><td><p><code>information</code><span class="explanation">Escaped quotes not found in the string being matched.</span></p><p><code>"information</code><span class="explanation">Escaped quotes not found in the string being matched.</span></p></td></tr><tr><td><code>programm*</code></td><td colspan="2">Illegal pattern, combinations of the <code>*</code> wildcard and other characters are not supported.</td></tr><tr><td><code>"information</code></td><td colspan="2">Illegal pattern, unbalanced double quotes.</td></tr><tr><td><code>*</code></td><td colspan="2">Illegal pattern, there must be at least one non-wildcard token.</td></tr></tbody></table>
+
+### Regular expression matcher
+
+The regular expression matcher checks words or labels against a list of regular expressions you provide.
+
+```json
+{
+  "regexp": [
+    "Windows 9[58]",
+    "(?)^[0-9]\\s*.*"
+  ]
+}
+```
+
+An example label filter dictionary with two `regexp` matcher entries.
+
+The regular expressions must follow [Java syntax](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/regex/Pattern.html). If any fragment of a word or label matches any regular expression provided in the dictionary, the word or label will be filtered out.
+
+> [!WARNING]
+> **Heads up, performance impact!**
+>
+> Regular expression-based matching is a powerful mechanism, but it can also result in a dramatic decrease of clustering performance. Therefore, it should be used only when a similar effect cannot be achieved by a reasonable number of [`exact`](#syntax:exact-matcher) and [`glob`](#syntax:glob-matcher) matching entries.
+
+## Per-request dictionaries
+
+In some contexts, it may be desirable to apply additional label or word exclusions for a specific clustering request. One example is allowing the users to interactively tune the exclusions dictionary while observing the results in real time.
+
+Providing per-request dictionaries is possible both in the Java API, where [ephemeral dictionaries](/java-language-components/#ephemeral-dictionaries) is a better term, and in the [REST API](/rest-api-basics/#per-request-dictionaries). In both cases, the available set of filters and matcher syntax is the same as described in this section. The per-request dictionaries are added on top of the existing dictionary files.
+
+Please note that using per-request dictionaries will incur an extra performance cost associated with parsing the provided dictionary entries. In the case of interactive label exclusion tuning, you may want to transfer the newly created dictionary entries to the main dictionary file, so that the exclusions apply for all further clustering requests.
+
+---
+
+# Choosing the algorithm
+
+This section offers some suggestions on how to choose the clustering algorithm suitable for specific input data.
+
+## Algorithms to choose from
+
+Carrot2 comes with a number of clustering algorithms of varying performance and quality characteristics. There is also Lingo3G, a fast, highly tunable commercial algorithm that seamlessly integrates with Carrot2.
+
+### Lingo
+
+The [Lingo algorithm](https://github.com/carrot2/carrot2/wiki/pdf/osinski04-dimensionality.pdf) employs term-document matrix dimensionality reduction techniques to figure out the structure of topics present in the input. The algorithm is reasonably fast and nicely separates diverse topics into separate groups. This will typically be the default algorithm you may want to use.
+
+### STC
+
+The key data structure in the STC algorithm is the Generalized Suffix Tree (GST) built for all input documents. The algorithm traverses the GST to identify words and phrases that occurred frequently in the input documents and merges sub-groups of documents with high overlap. The algorithm is very fast, even for large sets of documents, but suffers from the lack of cluster diversity.
+
+### Bisecting k-means
+
+Bisecting k-means is an implementation of a generic cluster analysis technique, contrary to Lingo and STC which are text-specific. The algorithm attempts to recursively split the documents into smaller and smaller groups until the splits become unfeasible. The disadvantage of this algorithm is that it creates single-term labels, which are often subpar compared to phrase-based labels produced by STC or Lingo.
+
+### Lingo3G
+
+Lingo3G is a commercial successor to the Lingo algorithm. The algorithm offers much higher performance, lower memory consumption and many more tuning options compared to Lingo. Please refer to the [Carrot Search Lingo3G](https://carrotsearch.com/lingo3g/) web site for details.
+
+## Algorithm characteristics
+
+The following table summarizes key characteristics of each algorithm available in Carrot2.
+
+| Feature | Lingo | STC | k-means |
+| --- | --- | --- | --- |
+| Cluster diversity | **High**, many small (outlier) clusters highlighted | **Low**, small (outlier) clusters rarely highlighted | **Low**, small (outlier) clusters rarely highlighted |
+| Cluster labels | **Longer**, often more descriptive | **Shorter**, but still appropriate | **One-word only**, may not always describe all documents in the cluster |
+| Scalability | **Low**. For more than about 1000 documents, Lingo clustering will take a long time and a lot of memory. | **High** | **Low**, based on similar data structures as Lingo. |
+| Overlapping clusters | **Yes**. A document can belong to more than one cluster. | **Yes**. A document can belong to more than one cluster. | **No**. A document can belong to only one cluster. |
+
+A comparison of key characteristics of Carrot2 clustering algorithms.
+
+## Algorithm recommendations
+
+It's quite difficult to give one clear recommendation as to which algorithm is "the best". The decision is influenced by multiple criteria such as performance or cluster label legibility.
+
+Many people (including us) have a subjective feeling that the Lingo family of algorithms ([Lingo](#lingo) and [Lingo3G](/choosing-clustering-algorithm/#lingo3g)) delivers more intuitive and diverse clusters compared to other algorithms. Sometimes it is other characteristics, such as performance or cluster structure, that should be taken into account.
+
+With this in mind, the following table lists the scenarios for which the specific algorithm is best suited.
+
+| Requirement | Use Lingo | Use STC | Use k-means | Consider Lingo3G |
+| --- | --- | --- | --- | --- |
+| Well-formed longer labels required | ✔ |  |  | ✔ |
+| Highlighting of small (outlier) clusters required | ✔ |  |  | ✔ |
+| High clustering performance or large document set processing required |  | ✔ |  | ✔ |
+| Need non-overlapping clusters |  |  | ✔ |  |
+
+Optimum usage scenarios for Carrot2 clustering algorithms.
+
+While the table above can be useful to determine which algorithm to choose, the ultimate judgment should be based on an empirical evaluation with your specific documents. Make sure to also have a look at [performance tuning](/tuning-clustering/#performance-tuning) and [quality tuning](/tuning-clustering/#tuning-parameters) tips.
+
+---
+
+# Tuning clustering
+
+Carrot2 algorithms should produce reasonably good clusters out of the box for most inputs. If you'd like to fine-tune the quality or performance of clustering, this article discusses the possible approaches.
+
+## Desirable characteristics of input
+
+The quality of clusters and their labels largely depends on the quality of documents provided on the input. Although there is no general rule for optimum document content, below are some tips worth considering.
+
+-   **Carrot2 is designed for small to medium collections of documents**. Carrot2 algorithms perform in-memory clustering. For this reason, as a rule of thumb, Carrot2 should successfully deal with up to a thousand documents, a few paragraphs each. For algorithms designed to process millions of documents, check out [the Apache Mahout project](https://mahout.apache.org/) or [Carrot Search Lingo4G](https://carrotsearch.com/lingo4g/).
+    
+-   **Provide a minimum of 100 documents**. Carrot2 clustering algorithms work better with an increasing amount of data. A hundred documents on input is probably the minimum for any statistical significance of features discovered by the algorithm. In general, an optimum number of documents would probably fall between 100 and a few thousand. More than that may cause problems due to in-memory processing.
+    
+-   **Provide query-context snippets instead of entire documents**. If the input documents are a result of some search query, provide contextual snippets related to that query (similar to what web search engines return), instead of full document content. Not only will this speed up processing, but it should also guide the clustering algorithm to discover a query-related spectrum of topics.
+    
+-   **Minimize noise in the input documents**. All kinds of noisy fragments in the input like truncated sentences, random alphanumerical strings or repeated boilerplate may decrease the quality of cluster labels. If you are extracting query context for clustering, retrieving complete sentences instead of truncated fragments should improve cluster labels even further.
+
+## Tuning parameters
+
+The default settings that come with each algorithm are good for an average case. Each clustering algorithm comes with a number of parameters affecting its output and runtime characteristics. See the algorithm's reference page, such as [Lingo parameters](/lingo-parameters/), for a list and description of the parameters.
+
+You can easily [adjust parameters in the Java API](/java-api-basics/#tweaking-parameters). If you call the REST API from Java code, a robust way to override parameters is to [use request model classes](/rest-api-basics/#models).
+
+When using the REST API directly, an easy way to get the parameters JSON object is to use Carrot2 Workbench: set the desired values using the left-hand-side panel and then press the parameter export button to get the JSON with just the parameters that are different from defaults.
+
+![Carrot2 Workbench, parameter JSON export, light theme.](/assets/apidocs/img/NnNVGxW8iO-1920.png) ![Carrot2 Workbench, parameter JSON export, dark theme.](/assets/apidocs/img/5234mZwJWM-1920.png)
+
+Exporting parameters JSON in Carrot2 Workbench.
+
+## Tuning language resources
+
+In order to achieve good cluster labels and high clustering quality it is vital to **adjust the default language resources** so that they exclude any common terms, phrases and expressions specific to:
+
+-   the selected language, including function words such as _for_ or _between_ (the default resources should contain a reasonable number of these already);
+    
+-   the domain of documents being clustered.
+    
+
+For example, if clustering documents from the medical domain, certain expressions and terms may be obvious and trivial to the domain. Forming clusters out of these wouldn't be of any value to the users. By excluding such expressions the algorithms are guided to look for other, perhaps more interesting alternative content.
+
+Language resources can be adjusted in many ways. See the relevant bits of documentation in the [Java API](/java-language-components/), the [REST API](/rest-api-basics/#per-request-dictionaries) and word and label [filtering dictionary syntax](/dictionaries/).
+
+## Performance tuning
+
+Carrot2 clustering algorithms have been designed to work really fast but the trade-off is that they store all the data structures in memory. The size of the Java virtual machine's heap will increase quickly with the overall size of the input text. Also, the more documents you put on input and the longer the documents are, the longer the clustering will take.
+
+Below are a few generic guidelines on improving clustering performance.
+
+### Reduce the size of input
+
+In many cases clustering short document excerpts may work just as well or even better than full documents. Consider the possibility of replacing full content with:
+
+-   query-matching document fragments (such as search result snippets), if input documents are a result of some type of user-entered query,
+-   titles and abstracts of documents, if they are available,
+-   just the leading few sentences or paragraphs of each document.
+
+### Batch and merge smaller clustering runs
+
+In many cases when the input collection of documents is too large to cluster as a whole, dividing the input into smaller batches (or sampling smaller batches from the input), then clustering separately and finally merging based on cluster label text gives very reasonable results.
+
+The above approach works because cluster labels recurring in smaller batches are very likely to be significant for the entire collection. The downside is that very small clusters containing just a few documents are likely to be lost during this process.
+
+### Tune algorithm parameters
+
+In many cases the default parameter settings for each algorithm may not be suitable for very large inputs. Below are some parameter customization suggestions you should consider. You will likely need to experiment a bit to adjust their values to match the size of your particular input.
+
+#### STC, Bisecting k-Means
+
+##### `wordDfThreshold`
+
+Increase the minimum document frequency (minimum number of occurrences) of terms and phrases to a higher value. Something like 0.5% of the number of documents will typically work. For example, for a document collection of 5000 documents set the parameter to 25.
+
+#### Lingo
+
+##### `wordDfThreshold`, `phraseDfThreshold`
+
+Increase the minimum document frequency (minimum number of occurrences) of terms and phrases to a higher value. Something like 0.5% of the number of documents will typically work. For example, for a document collection of 5000 documents set the parameter to 25.
+
+##### `factorizationQuality`
+
+For `algorithm.matrixReducer.factorizationFactory` implementations that support this parameter, lower `factorizationQuality`. This will cause the matrix factorization algorithm to perform fewer iterations and hence complete quicker.
+
+Alternatively, you can set `algorithm.matrixReducer.factorizationFactory` to an implementation of `PartialSingularValueDecompositionFactory`, which is slightly faster than the other factorizations and does not have any explicit `factorizationQuality` parameter.
+
+##### `maximumMatrixSize`
+
+Lower the maximum matrix size in `matrixBuilder`. This will cause the matrix factorization algorithm to complete quicker and use less memory. The trade-off is that with small matrix sizes, Lingo may not be able to discover smaller clusters.
+
+---
+
+# REST API Reference
+
+This page contains links to documentation of all service endpoints and parameters available in the Carrot2 REST API.
+
+The documentation for the REST API is an integral part of the [OpenAPI descriptor](/rest-api-basics/#openapi). The documentation of service endpoints, parameters, as well as example requests and responses are all part of it.
+
+You can browse the descriptor using one of the viewers provided with the DCS: once started, the documentation viewers are listed at [http://localhost:8080/service/openapi](http://localhost:8080/service/openapi).
+
+We recommend _Swagger_ because it handles the examples and interactive queries best, even if it lacks in the design department.
+
+The reference documentation of each algorithm's parameters comes with pseudo-JSON sections nearly ready to be copy-pasted into clustering requests:
+
+-   [Lingo parameters](/lingo-parameters/),
+-   [STC parameters](/stc-parameters/),
+-   [Bisecting k-means parameters](/kmeans-parameters/).
+
+---
+
+# Lingo parameters
+
+You can tune various aspects of Lingo clustering by changing some of the parameters of the algorithm.
+
+Below is the list of algorithm parameters along with their default values. When pasting the JSON to your REST API requests, choose one of the available configuration variants where noted. Click on the property name to see the available documentation.
+
+---
+
+# STC parameters
+
+You can tune various aspects of STC clustering by changing some of the parameters of the algorithm.
+
+Below is the list of algorithm parameters along with their default values. Click on the property name to see the available documentation.
+
+---
+
+# k-means parameters
+
+You can tune various aspects of bisecting k-means clustering by changing some of the parameters of the algorithm.
+
+Below is the list of algorithm parameters along with their default values. When pasting the JSON to your REST API requests, choose one of the available configuration variants where noted. Click on the property name to see the available documentation.
+
+---
+
+# Carrot2 4.8.x
+
+Release history for Carrot2 4.8.0 and bugfix releases.
+
+## Version 4.8.8
+
+Documentation updates. No changes to the clustering algorithms or APIs.
+
+## Version 4.8.7
+
+Dependency updates: Lucene 10.6.0, Jetty 12.1.15, Jackson 2.23.0, Log4j 2.26.1, HPPC 0.13.0, Morfologik Polish 2.2.0, Commons Compress 1.28.0, SLF4J 2.0.20 and others.
+
+**DCS frontend modernized**
+
+The search and clustering workbench application bundled with the DCS has been moved to current versions of the libraries it is built on. The application looks and works as before.
+
+The search panel and the clustering workbench now share the query, the data source and the active cluster view, so switching between the two shows the same search and the same results.
+
+The treemap and pie-chart visualizations have been upgraded to FoamTree 3.7.0 and Circles 3.1.1.
+
+Several bugs have been fixed: numeric parameter editors could produce invalid values, a single result selected in a visualization could stay selected with no way to clear it, and XML files could not be imported in the workbench.
+
+**Documentation refresh**
+
+The documentation is now generated with a new toolchain. It has a refreshed layout, full-text search, a dark theme and a Markdown copy of each page (linked from `llms.txt`) for use with large language models.
+
+## Version 4.8.6
+
+This release enhances the `--service-only` option to also exclude static pages from the service context.
+
+**`--service-only` excludes static pages**
+
+When using the `--service-only` option, the DCS now also blocks access to static resources in the `/service` context (such as `index.html` and OpenAPI documentation). Only the API endpoints (`/cluster`, `/list`, `/test`) remain accessible.
+
+## Version 4.8.5
+
+The 4.8.5 release upgrades Jetty to 12.x, Jackson to 2.21.1, Lucene to 10.4.0, and includes other dependency and build infrastructure updates. A new option to start the DCS with just the service has been added.
+
+**Jetty version strings omitted**
+
+The DCS will no longer return jetty version strings in error pages or HTTP headers.
+
+**New `--service-only` option for the DCS**
+
+The DCS launcher accepts a new `--service-only` option that starts the server with only the `/service` context, omitting the demo web application and other bundled contexts.
+
+## Version 4.8.4
+
+The 4.8.4 release includes an update of dependencies, build plugins and the Gradle build system.
+
+## Version 4.8.3
+
+The 4.8.3 release fixes the user interface to correctly pass the user-provided partner ID to the eTools search service.
+
+This is an internal, non-maven release.
+
+## Version 4.8.2
+
+The 4.8.2 release fixes the user interface to correctly pass the user-provided customer ID to the eTools search service.
+
+This is an internal, non-maven release.
+
+## Version 4.8.0
+
+This release includes an upgrade of dependencies, build plugins and a switch to Java 21 as the minimum runtime platform (a consequence of switching to Lucene 10).
+
+**Dependency upgrades**
+
+jackson to 2.19.0, jetty to 11.0.25, Lucene to 10.2.1, slf4j to 2.0.17, log4j to 2.24.3 (and other transitive updates).
+
+---
+
+# Carrot2 4.7.x
+
+Release history for Carrot2 4.7.0 and bugfix releases.
+
+## Version 4.7.0
+
+This release includes an upgrade of dependencies, build plugins and a switch to Java 17 as the minimum runtime platform.
+
+**Dependency upgrades**
+
+jackson to 2.18.2, jetty to 11.0.24, Lucene to 9.12.1, commons-text to 1.13.0, slf4j to 2.0.17, log4j to 2.23.1.
+
+---
+
+# Carrot2 4.6.x
+
+Release history for Carrot2 4.6.0 and bugfix releases.
+
+## Version 4.6.0
+
+This release includes an upgrade of dependencies and build plugins.
+
+**Dependency upgrades**
+
+jackson to 2.17.1, jetty to 11.0.21, Lucene to 9.10.0, commons-text to 1.12.0, slf4j to 2.0.13, log4j to 2.23.1.
+
+[#1483](https://github.com/carrot2/carrot2/issues/1483), [#1482](https://github.com/carrot2/carrot2/issues/1482)
+
+---
+
+# Carrot2 4.5.x
+
+Release history for Carrot2 4.5.0 and bugfix releases.
+
+## Version 4.5.3
+
+This release includes an upgrade of jetty and an option to bind to a particular network interface in the DCS.
+
+**DCS `--host` option**
+
+The DCS now accepts `--host name` option, which can be used to designate the network interface (name or address) to bind to.
+
+The default value `0.0.0.0` binds the service to all network interfaces.
+
+[#212](https://github.com/carrot2/carrot2/issues/212)
+
+**Dependency upgrades**
+
+Jetty to 11.0.18, commons-text to 1.11.0, slf4j to 2.0.9.
+
+[#209](https://github.com/carrot2/carrot2/issues/209), [#206](https://github.com/carrot2/carrot2/issues/206), [#205](https://github.com/carrot2/carrot2/issues/205)
+
+## Version 4.5.2
+
+This release includes a rollup of third-party dependencies and internal changes to the build system.
+
+**Dependency upgrades**
+
+Most notable dependency upgrades: jackson to 2.15.3, lucene to 9.8.0, jetty to 9.4.53.v20231009.
+
+JavaScript frontend dependencies have been updated as well.
+
+[#199](https://github.com/carrot2/carrot2/issues/199)
+
+## Version 4.5.1
+
+This is a third-party dependencies upgrade release with a bug fix affecting CSV import in the DCS frontend.
+
+**CSV import**
+
+Contrary to what the documentation stated, the DCS frontend could not import CSV files. This has been fixed.
+
+[#183](https://github.com/carrot2/carrot2/issues/183)
+
+**Dependency upgrades**
+
+Upgraded library dependencies: carrotsearch.console from 1.1.2 to 1.1.3, jackson from 2.13.4 to 2.15.0, commons-compress from 1.21 to 1.23.0, log4j from 2.19.0 to 2.20.0, lucene from 9.4.1 to 9.5.0, httpclient from 4.5.13 to 4.5.14, jetty from 9.4.49.v20220914 to 9.4.51.v20230217 and org.slf4j from 2.0.3 to 2.0.7.
+
+JavaScript frontend dependencies have been updated as well.
+
+[#184](https://github.com/carrot2/carrot2/issues/184)
+
+## Version 4.5.0
+
+This is a dependency rollup and bug fix release correcting a bug in `KMeansMatrixFactorizationFactory`.
+
+**KMeansMatrixFactorizationFactory could return NaNs**
+
+KMeansMatrixFactorizationFactory could return NaNs, breaking clustering.
+
+[#159](https://github.com/carrot2/carrot2/issues/159)
+
+**Dependency upgrades**
+
+Upgraded library dependencies: jackson to 2.13.4, commons-text to 1.10.0, jetty to 9.4.49.v20220914, Lucene to 9.4.1 (major version upgrade), Slf4j to 2.0.x (major version upgrade) and Log4j to 2.19.0.
+
+[#166](https://github.com/carrot2/carrot2/issues/166) [#167](https://github.com/carrot2/carrot2/issues/167)
+
+---
+
+# Carrot2 4.4.x
+
+Release history for Carrot2 4.4.0 and bugfix releases.
+
+## Version 4.4.3
+
+This is a bugfix release updating third-party dependencies and fixing a results-consistency bug in STC.
+
+**STC output not stable**
+
+STC clustering could emit different labels for the same input.
+
+[#149](https://github.com/carrot2/carrot2/issues/149)
+
+**NPE when clustering in Brazilian**
+
+Clustering in Brazilian could result in an NPE when the returned stem was `null`.
+
+[#152](https://github.com/carrot2/carrot2/issues/152)
+
+**Dependency upgrades**
+
+Upgraded library dependencies: carrotsearch-console to 1.0.8, HPPC to 0.9.1, Jackson to 2.13.3, Morfologik to 2.1.9 and Jetty to 9.4.48.v20220622.
+
+[#158](https://github.com/carrot2/carrot2/issues/158)
+
+**Infrastructure improvements**
+
+Run prettier via npm (build speedup), render the documentation with free fonts, enable nightly tests on github, upgrade gradle and build plugins.
+
+[#156](https://github.com/carrot2/carrot2/issues/156) [#154](https://github.com/carrot2/carrot2/issues/154) [#148](https://github.com/carrot2/carrot2/issues/148) [#150](https://github.com/carrot2/carrot2/issues/150)
+
+## Version 4.4.2
+
+This is a bugfix release updating just the log4j dependency to version 2.17.1, Lucene to 8.11.1 and jackson to 2.13.1.
+
+## Version 4.4.1
+
+This is a bugfix release updating just the log4j dependency to version 2.16.0.
+
+## Version 4.4.0
+
+This is a maintenance release that upgrades third-party dependencies, the build system and removes deprecated support for legacy dictionary formats.
+
+### Improvements
+
+**Dependency upgrades**
+
+Upgraded library dependencies: HPPC 9.0.0, jackson 2.13.0, commons-compress 1.21, log4j 2.15.0, Lucene 8.11.0, jetty 9.4.44.v20210927.
+
+[#131](https://github.com/carrot2/carrot2/issues/131)
+
+**Build infrastructure upgrades**
+
+Upgraded to gradle 7, upgraded build plugins. Upgraded jflex to 1.8.2 and regenerated the lexers.
+
+[#125](https://github.com/carrot2/carrot2/issues/125) [#132](https://github.com/carrot2/carrot2/issues/132)
+
+### Deprecations
+
+**Legacy dictionaries**
+
+Support for legacy \*.utf8 dictionaries has been removed.
+
+[#56](https://github.com/carrot2/carrot2/issues/56)
+
+---
+
+# Carrot2 4.3.x
+
+Release history for Carrot2 4.3.0 and bugfix releases.
+
+## Version 4.3.1
+
+This is a bugfix release fixing a bug in the Workbench that prevented it from loading.
+
+### Bug fixes
+
+**Workbench**
+
+A typo caused the workbench to fail to load properly.
+
+[#127](https://github.com/carrot2/carrot2/issues/127)
+
+## Version 4.3.0
+
+This is a bugfix and maintenance release with minor changes to the API.
+
+### Bug fixes
+
+**Language loader**
+
+In case a single algorithm is passed as a restriction to the language component loader, the resulting list of languages is guaranteed to be supported by that algorithm.
+
+If more than one algorithm is passed as a restriction, a follow-up check of supported languages is still required.
+
+[#108](https://github.com/carrot2/carrot2/issues/108)
+
+### Improvements
+
+**Lucene and Jetty upgrades**
+
+Lucene dependency has been upgraded to version 8.8.2. Jetty has been upgraded to version 9.4.35.v20201120.
+
+[#126](https://github.com/carrot2/carrot2/issues/126)
+
+**Workbench improvements**
+
+Numerous workbench user interface improvements and tweaks have been made.
+
+[#109](https://github.com/carrot2/carrot2/issues/109) [#104](https://github.com/carrot2/carrot2/issues/104) [#124](https://github.com/carrot2/carrot2/issues/124) [#123](https://github.com/carrot2/carrot2/issues/123) [#63](https://github.com/carrot2/carrot2/issues/63) [#73](https://github.com/carrot2/carrot2/issues/73) [#84](https://github.com/carrot2/carrot2/issues/84)
+
+---
+
+# Carrot2 4.2.x
+
+Release history for Carrot2 4.2.x and bugfix releases.
+
+## Version 4.2.1
+
+This is a bugfix release fixing DCS launch scripts.
+
+### Bug fixes
+
+**DCS scripts**
+
+A regression bug introduced in v4.2.0 prevents the dcs from starting (SCRIPT\_HOME variable set instead of DCS\_HOME). Affects Linux script only.
+
+A workaround of passing an explicit `--home` parameter can be used for version 4.2.0.
+
+[#102](https://github.com/carrot2/carrot2/issues/102)
+
+## Version 4.2.0
+
+This release enhances glob dictionaries with new wildcard operators, brings GUI cleanups and improvements to the Workbench and fixes bugs in the (low-level) algorithm loader API.
+
+This release is not a drop-in replacement for Carrot2 4.1.x: if you have any custom language components (dictionaries) they may need to be reviewed because the behavior of the glob matcher and regular expression matcher has changed.
+
+### New features
+
+**Improvements to glob dictionaries**
+
+The [glob matcher dictionary](/dictionaries/#syntax:glob-matcher) has been rewritten and improved to support more operators (one-or-more, one, possessive and reluctant matches).
+
+This feature does change the API (see API changes below).
+
+[#94](https://github.com/carrot2/carrot2/issues/94)
+
+**DCS --pid-file option**
+
+The DCS launcher now supports the `--pid-file` option which emits the process PID. This option can be useful for various service wrappers.
+
+[#82](https://github.com/carrot2/carrot2/issues/82)
+
+**DCS --idle-time option**
+
+The DCS launcher now supports the `--idle-time` option which sets the default server-side socket idle time expiry.
+
+[#99](https://github.com/carrot2/carrot2/issues/99)
+
+### API changes
+
+**Glob matcher syntax changes**
+
+The new syntax added to the [glob matcher dictionary](#4.2.0:new-features:glob-matcher) may cause small incompatibilities with any previously defined dictionaries. The single `*` operator is now possessive (matches as many tokens as possible) and the previous behavior is now available under a reluctant variant of: `*?`.
+
+[#94](https://github.com/carrot2/carrot2/issues/94)
+
+**Regular expression matchers match any substring**
+
+The [regular expression](/dictionaries/#syntax:regular-expression-matcher) dictionary now triggers on any sub-sequence match (not entire label match). This behavior was actually documented and was the default in Carrot2 release prior to 2.0.0 so it's a regression.
+
+If you need to revert to the previous behavior, add start and end requirement directly to your regular expressions: `^(previous-regexp)$`.
+
+[#81](https://github.com/carrot2/carrot2/issues/81)
+
+**`dcs.sh` is now `dcs`**
+
+Bash script name for launching the DCS was renamed from `dcs.sh` to `dcs`.
+
+[#98](https://github.com/carrot2/carrot2/issues/98)
+
+### Improvements
+
+**Workbench improvements**
+
+Numerous workbench user interface improvements and tweaks have been made.
+
+[#75](https://github.com/carrot2/carrot2/issues/75) [#76](https://github.com/carrot2/carrot2/issues/76) [#84](https://github.com/carrot2/carrot2/issues/84)
+
+### Bug fixes
+
+**LanguageComponentsLoader**
+
+LanguageComponentsLoader now allows loading optional components for algorithms if providers support them.
+
+[#85](https://github.com/carrot2/carrot2/issues/85)
+
+### Infrastructure
+
+---
+
+# Carrot2 4.1.x
+
+Release history for Carrot2 4.1.x and bugfix releases.
+
+## Version 4.1.0
+
+This release changes the lexical data dictionary formats, adds ephemeral per-request dictionaries and introduces minor adjustments to Java and REST APIs.
+
+### New features
+
+**Carrot2 Workbench**
+
+Carrot2 Clustering Workbench has been rewritten as a browser-based application.
+
+![Carrot2 Clustering Workbench, light theme.](/assets/apidocs/img/EJlvmS6KU4-1920.png) ![Carrot2 Clustering Workbench, dark theme.](/assets/apidocs/img/f5R951o8Ns-1920.png)
+
+You can use Workbench to cluster documents from local XML, JSON, Excel and CSV files, as well as Solr and Elasticsearch instances. A set of sliders is available to change clustering parameters in real time; you can also export the parameters JSON ready for pasting into REST API requests. Finally, you can export the clustering results as JSON or an Excel spreadsheet.
+
+[#36](https://github.com/carrot2/carrot2/issues/36)
+
+**JSON dictionaries**
+
+Carrot2 word and label filtering [dictionaries](/dictionaries/) are now stored in the JSON format. This change adds more expressive matching modes, such as globs for simple phrase-level filtering or regular expressions for complete control of the filtering. Please refer to the [dictionaries](/dictionaries/) section for an in-depth overview of what's available.
+
+As a follow-up, the [plain-text dictionaries have been deprecated](#4.1.0:api-changes:plain-text-dictionaries-deprecated) and the file naming convention for the default dictionary files has changed. A [dictionary file conversion utility](#4.1.0:api-changes:plain-text-dictionaries-deprecated:conversion-utility) is available.
+
+[#51](https://github.com/carrot2/carrot2/issues/51)
+
+**Per-request dictionaries**
+
+Per-request (ephemeral) label and word filtering support has been added. This feature allows passing per-request word and cluster label filters to be applied in addition to the default language resources. See [ephemeral dictionary section in the Java API](/java-language-components/#ephemeral-dictionaries) and [REST API](/rest-api-basics/#per-request-dictionaries) sections for more information.
+
+[#44](https://github.com/carrot2/carrot2/issues/44)
+
+### API changes
+
+**Plain text dictionaries deprecated**
+
+As a follow-up to the [JSON dictionaries](#4.1.0:new-features:json-dictionaries) new feature, the plain-text-based format has been deprecated.
+
+**File naming convention for default language resources has changed.** For backward compatibility, if old resources can be found in the resource lookup location, they will still be used and a warning will be issued via the Java logging system.
+
+If you have language resources in the old format, please convert them to the JSON format. A simple utility is included in Carrot2 core JAR and can help with the conversion. Just run it with:
+
+```shell
+java -cp carrot2-core-4.1.0.jar org.carrot2.language.ConvertLegacyResources [dir]
+```
+
+Where `dir` points to a directory with old resources. New resources in their corresponding naming convention will be written alongside old resources. The old resource must be manually deleted once the conversion completes successfully.
+
+[#51](https://github.com/carrot2/carrot2/issues/51)
+
+**More details from `/list` method**
+
+The [`/service/list`](/rest-api-basics/#service-configuration) endpoint of the REST API now returns the language and algorithm for all of the available request templates.
+
+The response format of the endpoint has changed. Previously, the `templates` element was a list of template names, now it will contain an object with template names as keys and template content as values, for example:
+
+```json
+...
+"templates" : {
+  "english-lingo" : {
+    "language" : "English",
+    "algorithm" : "Lingo"
+  },
+  "stc" : {
+    "algorithm" : "STC"
+  }
+}
+```
+
+[#38](https://github.com/carrot2/carrot2/issues/38)
+
+**Lingo filter parameter change**
+
+Lingo algorithm's [filter parameters](/lingo-parameters/#preprocessing.labelFilters) have been changed from Booleans to proper objects with a dedicated `enabled` parameter. Unless you used these attributes explicitly, no action is needed.
+
+[#43](https://github.com/carrot2/carrot2/issues/43)
+
+**`LexicalData` interface split**
+
+The `LexicalData` interface (`LanguageComponents` component) has been split into two independent components: `StopwordFilter` and `LabelFilter`. The default implementations and abstract classes have been changed accordingly.
+
+[#45](https://github.com/carrot2/carrot2/issues/45)
+
+### Improvements
+
+**GZIP compression**
+
+REST API built-in server now supports GZIP compression.
+
+[#66](https://github.com/carrot2/carrot2/issues/66)
+
+**Request processing information**
+
+Added clustering and request processing time information to the clustering response. This information is optional and is returned when the `serviceInfo`HTTP parameter is enabled on a clustering request.
+
+[#35](https://github.com/carrot2/carrot2/issues/35)
+
+**Java module system support improved**
+
+Improved support for the Java module system by providing the `Automatic-Module-Name` entry in JAR manifests.
+
+[#59](https://github.com/carrot2/carrot2/issues/59)
+
+### Bug fixes
+
+**Clustering of multi-value fields fails**
+
+Carrot2 4.0.x fails to cluster documents containing multi-value fields (array of strings). Version 4.1.0 fixes the issue.
+
+[#34](https://github.com/carrot2/carrot2/issues/34)
+
+### Infrastructure
+
+**Dependency updates**
+
+Third-party dependencies have been upgraded to their newest versions:
+
+-   Apache Lucene: 8.7.0
+-   Jetty: v20201120
+-   Jackson: 2.12.0
+
+[#61](https://github.com/carrot2/carrot2/issues/61) [#33](https://github.com/carrot2/carrot2/issues/33)
+
+**IntelliJ experience**
+
+Only recompile code under IntelliJ IDEA to improve developer experience.
+
+[#37](https://github.com/carrot2/carrot2/issues/37)
+
+---
+
+# Carrot2 4.0.x
+
+Release history for Carrot2 4.0.x and bugfix releases.
+
+## Version 4.0.4
+
+Release 4.0.4 contains the following changes:
+
+-   A workaround for palantir publishing everything in POM's dependencyManagement section. This locks dependencies that should not be locked.
+-   Documentation system rendered with apidocs theme.
+
+## Version 4.0.3
+
+Release 4.0.3 contains the following changes:
+
+-   [CARROT-1276](https://issues.carrot2.org/browse/CARROT-1276): Allow multiple classloader SPI resolution in language components loader.
+
+## Version 4.0.2
+
+Release 4.0.2 is a republished release of broken version 4.0.1 with complete, valid artifacts.
+
+This release contains the following changes:
+
+-   AttrStringArray should accept Object\[\] with just strings inside.
+
+## Version 4.0.1
+
+This bugfix release is broken due to only partial artifacts (a subset of JARs) uploaded to Maven Central for some reason.
+
+## Version 4.0.0
+
+Final 4.0.0 release of Carrot2, with the new API.
+
+---
+
+# Page not found
+
+Sorry, the page you are looking for cannot be found.
+
+Here are some options:
+
+-   Try the search box up 👆 there, it should return what you are looking for.
+    
+-   Try browsing the articles listed in the menu on the left.
+    
+-   If you think this is an error on our part, please [let us know](mailto:info@carrotsearch.com).
